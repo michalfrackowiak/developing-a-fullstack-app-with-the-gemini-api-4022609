@@ -337,3 +337,47 @@ imageForm.addEventListener('submit', async function(e) {
  * This function is called from the onclick attribute in the HTML
  */
 
+async function getWeather(destination) {
+
+    // Show modal with loading state
+    weatherContent.innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Fetching weather information...</p>
+        </div>
+    `;
+    weatherModal.show();
+
+    try {
+
+        const response = await fetch(`${API_BASE_URL}/api/weather`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                destination: destination
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch weather');
+        }
+
+        const data = await response.json();
+        displayWeather(data, destination);
+
+    } catch (error) {
+            console.error('Error:', error);
+            weatherContent.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Error fetching weather information. Please try again.
+                </div>
+            `;
+    }
+
+}
+
